@@ -1,0 +1,30 @@
+flowchart LR
+    subgraph A[CloudWatch]
+      CW[Alarm: RunningTaskCount < Desired]
+      ALB[(Opsiyonel: ALB 5XX)]
+    end
+
+    subgraph B[EventBridge]
+      EV[Rule: Only this alarm & ALARM]
+    end
+
+    subgraph C[SSM Automation]
+      RB[Runbook: self-heal-*-ecs-self-heal]
+      STEP1[UpdateService<br/>(forceNewDeployment=true)]
+      STEP2[Wait rollout == COMPLETED]
+    end
+
+    subgraph D[ECS]
+      SRV[ECS Service]
+    end
+
+    subgraph E[Notifications]
+      SNS[SNS: E-posta / Slack (Chatbot)]
+    end
+
+    CW -- state: ALARM --> EV
+    ALB -.-> EV
+    EV -- StartAutomationExecution --> RB
+    RB --> STEP1 --> SRV
+    SRV --> STEP2 --> RB
+    RB --> SNS
