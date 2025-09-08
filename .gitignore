@@ -34,3 +34,9 @@ Thumbs.db
 .vscode/
 .idea/
 .history/
+
+# Direnv / ortam yardımcıları
+.envrc
+.direnv/
+*.tfplan
+desktop.ini
