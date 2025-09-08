@@ -1,0 +1,36 @@
+schemaVersion: '0.3'
+description: "Self-heal ECS service by forcing a new deployment and waiting until stable."
+assumeRole: "{{ AutomationAssumeRole }}"
+parameters:
+  ClusterName:
+    type: String
+    description: "ECS Cluster name"
+  ServiceName:
+    type: String
+    description: "ECS Service name"
+  AutomationAssumeRole:
+    type: String
+    description: "IAM role ARN that Automation will assume"
+
+mainSteps:
+  - name: ForceNewDeployment
+    action: aws:executeAwsApi
+    inputs:
+      Service: ecs
+      Api: UpdateService
+      cluster: "{{ ClusterName }}"
+      service: "{{ ServiceName }}"
+      forceNewDeployment: true
+
+  - name: WaitStabilize
+    action: aws:waitForAwsResourceProperty
+    timeoutSeconds: 900
+    inputs:
+      Service: ecs
+      Api: DescribeServices
+      cluster: "{{ ClusterName }}"
+      services:
+        - "{{ ServiceName }}"
+      PropertySelector: "$.services[0].deployments[?(@.status=='PRIMARY')].rolloutState"
+      DesiredValues:
+        - COMPLETED
