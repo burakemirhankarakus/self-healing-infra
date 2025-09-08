@@ -27,8 +27,6 @@ ECS üzerinde çalışan task sayısı hedefin altına düştüğünde:
 
 ## 🏗️ Mimari
 
-![Architecture Diagram](./docs/architecture.png)
-
 1. **CloudWatch Alarm** → `ECS/ContainerInsights • RunningTaskCount` hedefin altına düştüğünde **ALARM** durumuna geçer.  
 2. **EventBridge Rule** → Sadece **ALARM** durumunu yakalar.  
 3. **SSM Automation Runbook** →  
